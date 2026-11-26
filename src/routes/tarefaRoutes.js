@@ -1,11 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const tarefaController = require('../controllers/tarefaController');
+const autenticarToken = require("../middlewares/autenticarToken.js");
 
-router.get("/",tarefaController.listarTarefas);
-router.post("/",tarefaController.cadastrarTarefa);
-router.get("/:id",tarefaController.buscarPorId);
-/*router.get("/:id",tarefaController.atualizarTarefa);
-router.get("/:id",tarefaController.deletarTarefa);*/
+router.get("/", autenticarToken,tarefaController.listarTarefas);
+router.post("/", autenticarToken,tarefaController.cadastrarTarefa);
+router.get("/:id", autenticarToken,tarefaController.buscarPorId);
+/*router.put("/:id", autenticarToken,tarefaController.atualizarTarefa);
+router.delete("/:id", autenticarToken,tarefaController.deletarTarefa);*/
 
 module.exports = router;
