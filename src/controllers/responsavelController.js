@@ -28,6 +28,25 @@ exports.listarResponsaveis = async (req, res) => {
         });
     }
 }
+
+exports.buscarPorId = async (req, res) => {
+    try {
+        const responsavel = await Responsavel.findByPk(req.params.id, {
+            include: [{ model: Tarefa, as: "tarefas" }],
+            attributes: { exclude: ["senha"] }
+        });
+        if (!responsavel) {
+            return res.status(404).json({ mensagem: "Responsável não encontrado." });
+        }
+        return res.status(200).json(responsavel);
+    } catch (error) {
+        return res.status(500).json({
+            mensagem: "Erro interno do servidor",
+            erro: error.message
+        });
+    }
+}
+
 exports.criarResponsavel = async (req, res) => {
     try {
         const { nome, email, telefone, senha, foto, cargo, status, departamento } = req.body;
@@ -62,6 +81,52 @@ exports.criarResponsavel = async (req, res) => {
         return res.status(500).json({ mensagem: "Erro interno do servidor", erro: error.message });
     }
 }
+
+exports.atualizarResponsavel = async (req, res) => {
+    try {
+        const responsavel = await Responsavel.findByPk(req.params.id);
+        if (!responsavel) {
+            return res.status(404).json({ mensagem: "Responsável não encontrado." });
+        }
+
+        const dados = { ...req.body };
+        if (dados.senha) {
+            dados.senha = await bcrypt.hash(dados.senha, 10);
+        } else {
+            delete dados.senha;
+        }
+
+        await responsavel.update(dados);
+        responsavel.senha = undefined;
+
+        return res.status(200).json({ mensagem: "Responsável atualizado com sucesso!", responsavel });
+    } catch (error) {
+        return res.status(500).json({
+            mensagem: "Erro interno do servidor",
+            erro: error.message
+        });
+    }
+};
+
+
+exports.deletarResponsavel = async (req, res) => {
+
+    try {
+        const responsavel = await Responsavel.findByPk(req.params.id);
+        if (!responsavel) {
+            return res.status(404).json({ mensagem: "Responsável não encontrado." });
+        }
+        await responsavel.destroy();
+        return res.status(200).json({ mensagem: "Responsável excluído com sucesso!" });
+    } catch (error) {
+        return res.status(500).json({
+            mensagem: "Erro interno do servidor",
+            erro: error.message
+        });
+    }
+
+};
+
 
 exports.login = async (req, res) => {
     try {
@@ -110,9 +175,9 @@ exports.login = async (req, res) => {
             responsavel: responsavel,
             token: token
         });
-        
+
     } catch (error) {
         console.error('Erro ao criar responsável:', error);
         return res.status(500).json({ mensagem: "Erro interno do servidor", erro: error.message });
     }
-}
+};
