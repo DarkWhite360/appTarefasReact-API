@@ -30,7 +30,7 @@ exports.buscarPorId = async (req,res)=>{
         const id = Number(req.params.id);
 
         if(isNaN(id)){
-            return res.sattus(400).json({
+            return res.status(400).json({
                 mensagem: "O campo id, precisa ser numérico."
             })
         }
@@ -108,5 +108,36 @@ exports.cadastrarTarefa = async(req,res)=>{
     }
 }
 
+exports.atualizarTarefa = async (req, res) => {
+    try {
+        const tarefa = await Tarefa.findByPk(req.params.id);
+        if (!tarefa) {
+            return res.status(404).json({ mensagem: "Tarefa não encontrada." });
+        }
+
+        const dados = dadosTarefa(req.body);
+        if (!dados.id_responsavel) delete dados.id_responsavel;
+
+        await tarefa.update(dados);
+        const atualizada = await Tarefa.findByPk(tarefa.id, { include: incluirResponsavel });
+
+        return res.status(200).json({ mensagem: "Tarefa atualizada com sucesso!", tarefa: atualizada });
+    } catch (error) {
+        return erro(res, error);
+    }
+};
+
+exports.deletarTarefa = async (req, res) => {
+    try {
+        const tarefa = await Tarefa.findByPk(req.params.id);
+        if (!tarefa) {
+            return res.status(404).json({ mensagem: "Tarefa não encontrada." });
+        }
+        await tarefa.destroy();
+        return res.status(200).json({ mensagem: "Tarefa excluída com sucesso!" });
+    } catch (error) {
+        return erro(res, error);
+    }
+};
 
 

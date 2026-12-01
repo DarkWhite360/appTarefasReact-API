@@ -6,9 +6,9 @@ const{listarResponsaveis, buscarPorId, criarResponsavel, atualizarResponsavel, d
 
 router.get('/', autenticarToken,listarResponsaveis);
 router.post('/', autenticarToken,criarResponsavel);
-//router.get('/:id', autenticarToken,buscarPorId);
-/*router.put('/:id', autenticarToken,atualizarResponsavel);
-router.delete('/:id', autenticarToken,deletarResponsavel);*/
+router.get('/:id', autenticarToken,buscarPorId);
+router.put('/:id', autenticarToken,atualizarResponsavel);
+router.delete('/:id', autenticarToken,deletarResponsavel);
 router.post("/autenticar", login);
 
 module.exports = router;
