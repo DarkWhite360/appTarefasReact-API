@@ -121,23 +121,43 @@ exports.atualizarResponsavel = async (req, res) => {
     }
 };
 
-
 exports.deletarResponsavel = async (req, res) => {
-
     try {
-        const responsavel = await Responsavel.findByPk(req.params.id);
+
+        const responsavel = await Responsavel.findByPk(req.params.id, {
+            include: [{
+                model: Tarefa,
+                as: "tarefas"
+            }]
+        });
+
         if (!responsavel) {
-            return res.status(404).json({ mensagem: "Responsável não encontrado." });
+            return res.status(404).json({
+                mensagem: "Responsável não encontrado."
+            });
         }
+
+        if (responsavel.tarefas && responsavel.tarefas.length > 0) {
+            return res.status(409).json({
+                mensagem: "Não é possível excluir este responsável, pois existem tarefas vinculadas a ele."
+            });
+        }
+
         await responsavel.destroy();
-        return res.status(200).json({ mensagem: "Responsável excluído com sucesso!" });
+
+        return res.status(200).json({
+            mensagem: "Responsável excluído com sucesso!"
+        });
+
     } catch (error) {
+
+        console.error("Erro ao excluir responsável:", error);
+
         return res.status(500).json({
-            mensagem: "Erro interno do servidor",
+            mensagem: "Erro interno do servidor.",
             erro: error.message
         });
     }
-
 };
 
 
