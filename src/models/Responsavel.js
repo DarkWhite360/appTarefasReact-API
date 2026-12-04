@@ -1,6 +1,6 @@
-const {DataTypes} = require('sequelize');
+const { DataTypes } = require('sequelize');
 
-module.exports = (sequelize)=> {
+module.exports = (sequelize) => {
     return sequelize.define("Responsavel",
         {
             /*id:{
@@ -8,36 +8,37 @@ module.exports = (sequelize)=> {
                 primaryKey: true,
                 autoIncrement: true
             },*/
-            nome:{
+            nome: {
                 type: DataTypes.STRING(150),
                 allowNull: false
             },
-            email:{
+            email: {
                 type: DataTypes.STRING(150),
-                allowNull: false
+                allowNull: false,
+                unique: true
             },
-            telefone:{
+            telefone: {
                 type: DataTypes.STRING(20),
                 allowNull: true
             },
-            senha:{
+            senha: {
                 type: DataTypes.STRING(100),
-                allowNull: false 
+                allowNull: false
             },
-            foto:{
+            foto: {
                 type: DataTypes.STRING,
                 allowNull: true
             },
-            cargo:{
+            cargo: {
                 type: DataTypes.ENUM("DEV_BACKEND", "DEV_FRONTEND", "MANAGER", "QA", "OUTRO"),
                 allowNull: true,
                 toDefault: 'OUTRO'
             },
-            status:{
+            status: {
                 type: DataTypes.ENUM("ATIVO", "INATIVO"),
                 allowNull: true
             },
-            departamento:{
+            departamento: {
                 type: DataTypes.ENUM("TI", "FINANCEIRO", "RH", "ADMINISTRATIVO", "OUTRO"),
                 allowNull: true
             }

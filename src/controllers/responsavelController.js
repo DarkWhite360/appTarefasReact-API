@@ -57,12 +57,24 @@ exports.criarResponsavel = async (req, res) => {
             });
         }
 
+        const emailNormalizado = email.trim().toLowerCase();
+
+        const responsavelExistente = await Responsavel.findOne({
+            where: { email: emailNormalizado }
+        });
+
+        if (responsavelExistente) {
+            return res.status(409).json({
+                mensagem: "Este e-mail já está cadastrado!"
+            });
+        }
+
         const salto = await bcrypt.genSalt(10);
         const senhaHash = await bcrypt.hash(senha, salto)
 
         const novoResponsavel = await Responsavel.create({
             nome,
-            email,
+            email: emailNormalizado,
             telefone: telefone || null,
             senha: senhaHash,
             foto: foto || null,
@@ -70,6 +82,7 @@ exports.criarResponsavel = async (req, res) => {
             status: status || null,
             departamento: departamento || null
         });
+
         novoResponsavel.senha = undefined;
         return res.status(201).json({
             mensagem: "Responsável criado com sucesso!",
